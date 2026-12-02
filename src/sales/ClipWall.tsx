@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { CLIPS, ClipCard } from './clips'
 
 const ROWS = 6
@@ -10,6 +10,7 @@ const SPEEDS = [70, 54, 82, 60, 76, 58]
  * The hero backdrop: an endless, tilted wall of clips drifting past, which is what
  * 2,000 clips a month looks like. Rows alternate direction; on desktop the wall leans
  * toward the pointer. Decorative only (aria-hidden), transforms only (cheap to animate).
+ * The drift runs even with reduced motion (a little slower): it is gentle and it is the point.
  */
 export function ClipWall() {
   const tilt = useRef<HTMLDivElement>(null)
@@ -51,7 +52,11 @@ export function ClipWall() {
           {Array.from({ length: ROWS }, (_, r) => {
             const row = Array.from({ length: PER_ROW }, (_, i) => CLIPS[(r * 5 + i * 3) % CLIPS.length])
             return (
-              <div key={r} className="flex w-max gap-3 will-change-transform sm:gap-4" style={{ animation: `marquee ${SPEEDS[r]}s linear infinite ${r % 2 ? 'reverse' : 'normal'}` }}>
+              <div
+                key={r}
+                className="wall-row flex w-max gap-3 will-change-transform sm:gap-4"
+                style={{ '--speed': `${SPEEDS[r]}s`, animationDirection: r % 2 ? 'reverse' : 'normal' } as CSSProperties}
+              >
                 {[...row, ...row].map((clip, i) => (
                   <ClipCard key={i} clip={clip} posted={(i + r * 3) % 7 === 2} className="w-[6.2rem] sm:w-[8.5rem]" />
                 ))}

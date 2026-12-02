@@ -230,13 +230,25 @@ body::after {
   transform: rotate(45deg);
 }
 
+/* Hero clip wall: each row drifts at its own --speed (set inline). */
+.wall-row {
+  animation: marquee var(--speed, 60s) linear infinite;
+}
+
+/* Reduced motion: stop everything except the slow clip wall (a little slower) and the podcast
+   graphic's clips, which only move after the visitor presses Play or taps the podcast. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
+  *:not(.wall-row, .sim-fly, .sim-fly-y, .sim-anim),
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .wall-row {
+    animation-duration: calc(var(--speed, 60s) * 1.5);
   }
 }

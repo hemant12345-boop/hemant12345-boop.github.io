@@ -12,11 +12,14 @@ import { InstagramIcon, YouTubeIcon } from './ui'
  */
 
 const MONTH = 30
-const DAY_MS = 520 // real ms per simulated day: a month plays in ~16s
+const DAY_MS = 520 // real ms per simulated day: a month plays in ~16s on phones
 const SPAWN_MS = 300 // how often a clip is shown flying (the rest are counted, not drawn)
 const FLIGHT_MS = 950
 const ACCRUE_MS = 1600 // a clip's views arrive over this long after it lands
 const EPISODE_DAYS = 3.75 // a new episode every ~4 days
+/** Desktop plays slower (a month in ~34s, gentler flights) so each clip's journey is easy to follow. */
+const DESKTOP_PACE = { time: 2.2, flight: 1.5 }
+const PHONE_PACE = { time: 1, flight: 1 }
 const BARS = 72
 const AVGS = [200, 500, 1000, 2000, 5000]
 const DEFAULT_AVG = 2 // 1,000
@@ -92,7 +95,7 @@ const snapOf = (s: Sim): Snap => ({
   done: s.done,
 })
 
-type Flying = { id: number; sx: number; sy: number; ex: number; ey: number; r: number; acct: number; v: number; viral: boolean; look: number }
+type Flying = { id: number; sx: number; sy: number; ex: number; ey: number; r: number; dur: number; acct: number; v: number; viral: boolean; look: number }
 type Floater = { id: number; acct: number; v: number; viral: boolean }
 
 let uid = 0
@@ -113,6 +116,17 @@ export function PodcastSim() {
   const raf = useRef(0)
   const cfg = useRef({ accounts, avg })
   cfg.current = { accounts, avg }
+  const pace = useRef(PHONE_PACE)
+
+  useEffect(() => {
+    const desktop = matchMedia('(min-width: 1024px)')
+    const update = () => {
+      pace.current = desktop.matches ? DESKTOP_PACE : PHONE_PACE
+    }
+    update()
+    desktop.addEventListener('change', update)
+    return () => desktop.removeEventListener('change', update)
+  }, [])
 
   const root = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -138,6 +152,7 @@ export function PodcastSim() {
         ex: ph.left - st.left + ph.width / 2 - CARD_W / 2,
         ey: ph.top - st.top + ph.height / 2 - CARD_H / 2,
         r: Math.random() * 16 - 8,
+        dur: FLIGHT_MS * pace.current.flight,
         acct,
         v,
         viral: v >= cfg.current.avg * 5,
@@ -150,12 +165,14 @@ export function PodcastSim() {
     (t: number) => {
       const s = sim.current
       const { accounts: n, avg: a } = cfg.current
+      const dayMs = DAY_MS * pace.current.time
+      const accrueMs = ACCRUE_MS * pace.current.time
       const dt = Math.min(64, t - s.last)
       s.last = t
 
       if (s.running) {
-        s.day = Math.min(MONTH, s.day + dt / DAY_MS)
-        s.carry += ((OFFER.clips / MONTH / OFFER.pages) * n * dt) / DAY_MS
+        s.day = Math.min(MONTH, s.day + dt / dayMs)
+        s.carry += ((OFFER.clips / MONTH / OFFER.pages) * n * dt) / dayMs
         while (s.carry >= 1) {
           s.carry -= 1
           const acct = s.rr++ % n
@@ -172,7 +189,7 @@ export function PodcastSim() {
           s.episode = episode
           setCuts([])
         }
-        if (t - s.lastSpawn > SPAWN_MS && s.latest) {
+        if (t - s.lastSpawn > SPAWN_MS * pace.current.time && s.latest) {
           s.lastSpawn = t
           const pick = s.viral ?? s.latest
           s.viral = null
@@ -184,15 +201,15 @@ export function PodcastSim() {
         }
       }
 
-      // Views arrive over ACCRUE_MS after each clip goes live.
+      // Views arrive over a couple of seconds after each clip goes live.
       for (const c of s.live) {
-        const p = Math.max(0, Math.min(1, (t - c.start) / ACCRUE_MS))
+        const p = Math.max(0, Math.min(1, (t - c.start) / accrueMs))
         const add = c.total * p - c.given
         c.given += add
         s.views += add
         s.acctViews[c.acct] += add
       }
-      s.live = s.live.filter((c) => t - c.start < ACCRUE_MS)
+      s.live = s.live.filter((c) => t - c.start < accrueMs)
 
       setSnap(snapOf(s))
       raf.current = s.running || s.live.length ? requestAnimationFrame(loop) : 0
@@ -247,7 +264,7 @@ export function PodcastSim() {
     const acct = s.rr++ % cfg.current.accounts
     const v = sampleViews(cfg.current.avg)
     s.clips++
-    s.live.push({ acct, total: v, given: 0, start: performance.now() + FLIGHT_MS })
+    s.live.push({ acct, total: v, given: 0, start: performance.now() + FLIGHT_MS * pace.current.flight })
     spawn(frac, acct, v)
     setHinted(true)
     kick()
@@ -380,7 +397,7 @@ export function PodcastSim() {
                       </span>
                     </span>
                   ) : (
-                    <MiniClip key={pops[i]} look={look} className="motion-safe:animate-[clip-pop_0.45s_var(--ease-out-expo)_both]" />
+                    <MiniClip key={pops[i]} look={look} className="sim-anim animate-[clip-pop_0.45s_var(--ease-out-expo)_both]" />
                   )}
                 </div>
                 <div className="text-center leading-tight">
@@ -394,7 +411,7 @@ export function PodcastSim() {
                     <span
                       key={f.id}
                       onAnimationEnd={() => setFloaters((all) => all.filter((x) => x.id !== f.id))}
-                      className={`tabular pointer-events-none absolute top-6 left-1/2 z-10 animate-[float-up_1.1s_ease-out_both] rounded-full px-1.5 py-0.5 font-black whitespace-nowrap ${f.viral ? 'bg-volt text-xs text-bg shadow-[0_0_20px_rgb(212_255_58/0.7)]' : 'text-[11px] text-volt'}`}
+                      className={`sim-anim tabular pointer-events-none absolute top-6 left-1/2 z-10 animate-[float-up_1.1s_ease-out_both] rounded-full px-1.5 py-0.5 font-black whitespace-nowrap ${f.viral ? 'bg-volt text-xs text-bg shadow-[0_0_20px_rgb(212_255_58/0.7)]' : 'text-[11px] text-volt'}`}
                     >
                       +{fmtCompact(f.v)}
                       {f.viral && ' 🔥'}
@@ -411,7 +428,7 @@ export function PodcastSim() {
             key={f.id}
             aria-hidden
             className="sim-fly pointer-events-none absolute top-0 left-0 z-20"
-            style={{ '--sx': `${f.sx}px`, '--ex': `${f.ex}px`, '--dur': `${FLIGHT_MS}ms` } as CSSProperties}
+            style={{ '--sx': `${f.sx}px`, '--ex': `${f.ex}px`, '--dur': `${f.dur}ms` } as CSSProperties}
           >
             <div
               className="sim-fly-y"
