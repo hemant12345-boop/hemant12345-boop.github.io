@@ -302,15 +302,15 @@ export function PodcastSim() {
       >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-volt text-bg">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-volt text-bg max-[359px]:hidden">
               <MicIcon />
             </span>
-            <div className="leading-tight">
+            <div className="leading-tight whitespace-nowrap">
               <p className="font-extrabold tracking-[-0.02em]">Your podcast</p>
               <p className="tabular text-xs text-muted">Episode {episode} · 1:12:48</p>
             </div>
           </div>
-          <span className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${hinted ? 'border-line text-muted' : 'border-volt/50 text-volt motion-safe:animate-blink'}`}>
+          <span className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors ${hinted ? 'border-line text-muted' : 'border-volt/50 text-volt motion-safe:animate-blink'}`}>
             <ScissorsSmall /> Tap to clip
           </span>
         </div>
@@ -356,14 +356,14 @@ export function PodcastSim() {
           )}
         </div>
 
-        <div className="grid gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${ACCOUNTS.length}, minmax(0, 1fr))` }}>
+        <div className="grid gap-2 max-[359px]:gap-1.5 sm:gap-3" style={{ gridTemplateColumns: `repeat(${ACCOUNTS.length}, minmax(0, 1fr))` }}>
           {ACCOUNTS.map((a, i) => {
             const on = i < accounts
             const look = shown[i]
             return (
               <div
                 key={a.handle}
-                className={`relative flex flex-col items-center gap-2 rounded-2xl border p-1.5 transition-opacity duration-300 sm:p-2.5 ${on ? 'border-line bg-white/[0.03]' : 'border-dashed border-line opacity-25'}`}
+                className={`relative flex flex-col items-center gap-2 rounded-2xl border p-1.5 transition-opacity max-[359px]:p-1 duration-300 sm:p-2.5 ${on ? 'border-line bg-white/[0.03]' : 'border-dashed border-line opacity-25'}`}
               >
                 <span className="size-4 shrink-0 self-start rounded-full sm:size-5" style={{ background: a.color }} />
                 <div
@@ -384,7 +384,7 @@ export function PodcastSim() {
                   )}
                 </div>
                 <div className="text-center leading-tight">
-                  <span className="tabular block text-sm font-black tracking-[-0.02em] sm:text-base">{on ? fmtCompact(acctViews[i]) : 'Off'}</span>
+                  <span className="tabular block text-sm font-black tracking-[-0.02em] max-[359px]:text-[10px] sm:text-base">{on ? fmtCompact(acctViews[i]) : 'Off'}</span>
                   <span className="block text-[10px] text-muted">{on ? 'views' : 'not posting'}</span>
                 </div>
                 <span className="hidden w-full truncate text-center text-[10px] font-semibold text-fg-2 sm:block">{a.handle}</span>

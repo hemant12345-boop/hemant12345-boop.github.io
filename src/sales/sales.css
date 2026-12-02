@@ -20,8 +20,8 @@
 
   --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Fits "$300 a month." on a 375px phone; capped by height so the hero fits a laptop screen. */
-  --text-hero: clamp(2.9rem, min(13vw, 12.5vh), 7rem);
+  /* Fits "$300 a month." on phones down to 320px; capped by height so the hero fits a laptop screen. */
+  --text-hero: clamp(2.3rem, min(13vw, 12.5vh), 7rem);
   --text-hero--line-height: 0.94;
   --text-h2: clamp(2rem, 6.2vw, 3.4rem);
   --text-h2--line-height: 1.02;

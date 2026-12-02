@@ -37,7 +37,7 @@ function Header() {
           <span className="mt-0.5 block text-xs font-medium text-muted">Short-form clipping</span>
         </span>
       </a>
-      <Cta href={IG_DM} size="sm" className="hidden min-[380px]:inline-flex">
+      <Cta href={IG_DM} size="sm" className="max-[359px]:hidden">
         Get free clips
       </Cta>
     </header>
@@ -69,11 +69,11 @@ function Hero() {
       <ClipWall />
       <Header />
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-6 px-5 pt-2 pb-24 text-center sm:gap-7">
-        <ol aria-label="How it works, in short" className="flex items-center gap-1 sm:gap-2.5">
+        <ol aria-label="How it works, in short" className="flex items-center gap-1 max-[359px]:gap-0.5 sm:gap-2.5">
           {PIPELINE.map((step, i) => (
             <Fragment key={step.label}>
               <li
-                className="seq pipe-chip flex items-center gap-1.5 rounded-full border border-line-strong bg-bg/70 px-2.5 py-1.5 text-[11px] font-semibold min-[400px]:text-xs whitespace-nowrap text-fg backdrop-blur-sm sm:px-4 sm:py-2 sm:text-sm"
+                className="seq pipe-chip flex items-center gap-1.5 rounded-full border border-line-strong bg-bg/70 px-2.5 py-1.5 text-[11px] font-semibold max-[359px]:gap-1 max-[359px]:px-2 max-[359px]:text-[10px] min-[400px]:text-xs whitespace-nowrap text-fg backdrop-blur-sm sm:px-4 sm:py-2 sm:text-sm"
                 style={at(0.1 + i * 0.3)}
               >
                 <span className="text-volt">{step.icon}</span>
