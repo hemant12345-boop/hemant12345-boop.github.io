@@ -1,11 +1,15 @@
-# Hemant Mahato — Apps & Design
+# Hemant Mahato — Short-form clipping
 
-My portfolio as a chat conversation. Vite + React + TypeScript + Tailwind + Framer Motion + Lenis,
-prerendered to static HTML at build time and hosted on GitHub Pages.
+Vite + React + TypeScript + Tailwind, prerendered to static HTML at build time and hosted on GitHub Pages.
 
-Two pages share the app (see `src/content/variant.ts`): the general portfolio at `/`, and the original
-Wingy application version at `/wingy/` (noindex, not linked from `/`). The main link-preview card is
-`public/media/og-home.jpg`, made by `node scripts/og-card.mjs`.
+Three pages:
+
+- `/`: the clipping sales page (`src/sales/`). Price, clip count, pages and every promise live in
+  `src/sales/content.ts`. Link-preview card and icons: `node scripts/og-clipping.mjs`.
+- `/portfolio/`: the general chat-style portfolio (`src/sections/`, Framer Motion + Lenis).
+  Link-preview card: `node scripts/og-card.mjs`.
+- `/wingy/`: the original Wingy application version (noindex, not linked). Both chat pages share the app;
+  see `src/content/variant.ts`.
 
 ## Develop
 

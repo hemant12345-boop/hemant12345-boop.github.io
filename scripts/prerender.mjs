@@ -6,18 +6,19 @@ import { pathToFileURL } from 'node:url'
 import path from 'node:path'
 
 const serverEntry = pathToFileURL(path.resolve('dist-server/entry-server.js')).href
-const { render } = await import(serverEntry)
+const { render, renderSales } = await import(serverEntry)
 
-// Page file → variant (see src/content/variant.ts).
+// Page file → its server render (chat variants: see src/content/variant.ts).
 const pages = [
-  ['dist/index.html', 'main'],
-  ['dist/wingy/index.html', 'wingy'],
+  ['dist/index.html', () => renderSales()],
+  ['dist/portfolio/index.html', () => render('main')],
+  ['dist/wingy/index.html', () => render('wingy')],
 ]
 
-for (const [file, variant] of pages) {
+for (const [file, renderPage] of pages) {
   const template = await readFile(file, 'utf8')
   if (!template.includes('<!--app-html-->')) throw new Error(`${file} has no <!--app-html--> placeholder`)
-  const html = template.replace('<!--app-html-->', render(variant))
+  const html = template.replace('<!--app-html-->', renderPage())
   await writeFile(file, html)
   console.log(`prerendered ${file} (${(html.length / 1024).toFixed(1)} KB)`)
 }

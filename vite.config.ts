@@ -25,9 +25,10 @@ export default defineConfig({
   base: '/',
   plugins: [react(), tailwindcss(), siteUrlPlugin()],
   build: {
-    // Two pages: the portfolio at / and the original Wingy application version at /wingy/.
+    // Three pages: the clipping sales page at /, the general portfolio at /portfolio/,
+    // and the original Wingy application version at /wingy/.
     rolldownOptions: {
-      input: { main: 'index.html', wingy: 'wingy/index.html' },
+      input: { main: 'index.html', portfolio: 'portfolio/index.html', wingy: 'wingy/index.html' },
     },
   },
 })
